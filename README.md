@@ -30,7 +30,7 @@ Yes please, especially if your name is Max. See [CONTRIBUTING.md](CONTRIBUTING.m
 
 ## Privacy
 
-This is a page for a private group, so it is kept out of search engines on purpose: every response carries `X-Robots-Tag: noindex` (see `vercel.json`) and the page has a `robots` meta tag. Please don't remove either, and don't add analytics or trackers.
+This is a page for a private group, so it is kept out of search engines on purpose: every response carries `X-Robots-Tag: noindex` (see `vercel.json`) and the page has a `robots` meta tag. Please don't remove either. The only analytics is [Vercel Web Analytics](https://vercel.com/docs/analytics) (cookieless, no personal data, just page-view counts); don't add any other analytics or trackers.
 
 The real sign-ups are never in this repo and never reach preview deployments. They live only in the production storage. If you find a way to break that, tell Max (the original one) before opening a public issue.
 
