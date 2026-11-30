@@ -397,12 +397,15 @@ input[type=text]:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 
 
   // ---- Data + roster ----
 
-  async function load(){
+  // The list is CDN-cached for a few minutes, so after a save or removal we
+  // patch this device's own pin in locally instead of waiting for the cache.
+  async function load(patch){
     try {
       const r = await fetch('/api/maxes', {cache:'no-store'});
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || 'Could not load the map.');
-      maxes = (j.maxes||[]).filter(m=>Number.isFinite(m.lat)&&Number.isFinite(m.lng)).map((m,i)=>({...m, n:i+1}));
+      const list = patch ? patch(j.maxes||[]) : (j.maxes||[]);
+      maxes = list.filter(m=>Number.isFinite(m.lat)&&Number.isFinite(m.lng)).map((m,i)=>({...m, n:i+1}));
       $('loading').hidden = true;
     } catch(e) {
       $('loading').textContent = e.message || 'Could not load the map.';
@@ -557,7 +560,7 @@ input[type=text]:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 
       const j = await r.json().catch(()=>({}));
       if (!r.ok) throw new Error(j.error || 'Could not save. Try again.');
       closeSheet();
-      await load();
+      await load(list => list.some(m=>m.id===j.max.id) ? list.map(m=>m.id===j.max.id ? j.max : m) : [...list, j.max]);
       const me = maxes.find(m=>m.id===myId);
       toast(me ? 'You\'re Max #' + me.n + ' on the map' : 'Saved');
       if (me){ stage.scrollIntoView({behavior: reduceMotion?'auto':'smooth', block:'center'}); flyTo(me); }
@@ -578,7 +581,7 @@ input[type=text]:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 
       document.querySelectorAll('input[name=bald]').forEach(i=>i.checked=false); $('f-consent').checked = false;
       $('sheetEyebrow').textContent = 'New Max'; $('sheetTitle').textContent = 'Join the map'; $('submit').textContent = 'Add me to the map';
       closeSheet(); hide();
-      await load();
+      await load(list => list.filter(m=>m.id!==myId));
       toast('Your pin is removed');
     } catch(err){ fail(err.message); rm.dataset.armed=''; rm.textContent = 'Remove my pin'; }
     finally { rm.disabled = false; }
